@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <h2>Expense<span>Track.</span></h2>
+
+            <nav>
+                <a href="/" class="active">Dashboard</a>
+                <a href="#transactions">Transactions</a>
+                <a href="#add-expense">Add Expense</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                Personal Finance Manager
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">OVERVIEW</p>
+                    <h1>Dashboard</h1>
+                </div>
+
+                <div class="user-profile">
+                    <div class="avatar">E</div>
+                    <span>My Account</span>
+                </div>
+            </header>
+
+            <section class="welcome">
+                <h2>Welcome back!</h2>
+                <p>Here's an overview of your spending.</p>
+            </section>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Total Spending</p>
+                    <h2>KSh{{"{:,.2f}".format(total_spending) }}</h2>
+                    <span>All recorded expenses</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>This Month</p>
+                    <h2>KSh{{"{:,.2f}".format(monthly_spending) }}</h2>
+                    <span>Current monthly spending</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Transactions</p>
+                    <h2>{{transaction_count}}</h2>
+                    <span>Total recorded transactions</span>
+                </div>
+
+            </section>
+
+            <section class="content-card" id="add-expense">
+                <h2>Add New Expense</h2>
+
+                <form action="/add" method="POST">
+                    <div class="form-grid">
+                        <div>
+                            <label>Amount (KSh)</label>
+                            <input type="number" name="amount" step="0.01" min="0.01" placeholder="Enter amount" required>
+                        </div>
+
+                        <div>
+                            <label>Category</label>
+                            <select name="category" required>
+                                <option>Select category</option>
+                                <option>Food</option>
+                                <option>Transport</option>
+                                <option>Education</option>
+                                <option>Shopping</option>
+                                <option>Entertainment</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Date</label>
+                            <input type="date" name="date" required>
+                        </div>
+                    </div>
+
+                    <button type="submit">Add Expense</button>
+                </form>
+            </section>
+            <section class="content-card">
+                <h2>Search & Filter Expenses</h2>
+
+                <form action="/" method="GET" class="filter-form">
+
+                    <div class="filter-group">
+                        <label>Category</label>
+                        <input type="text" name="category"
+                            placeholder="Search category">
+                    </div>
+
+                    <div class="filter-group">
+                        <label>From date</label>
+                        <input type="date" name="start_date">
+                    </div>
+
+                    <div class="filter-group">
+                        <label>To date</label>
+                        <input type="date" name="end_date">
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Minimum amount</label>
+                        <input type="number" name="min_amount"
+                            placeholder="Minimum amount" min="0" step="0.01">
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Maximum amount</label>
+                        <input type="number" name="max_amount"
+                            placeholder="Maximum amount" min="0" step="0.01">
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit">Apply Filters</button>
+                        <a href="/">Clear Filters</a>
+                    </div>
+
+                </form>
+            </section>
+            
+            <section class="content-card">
+                <h2>Spending by Category</h2>
+
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <h2>Category Spending Comparison</h2>
+
+                <div class="chart-container">
+                    <canvas id="categoryBarChart"></canvas>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <h2>Monthly Spending Trends</h2>
+
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </section>
+
+            <section class="content-card" id="transactions">
+    <h2>Recent Transactions</h2>
+
+    {% if expenses %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense['date'] }}</td>
+                    <td>{{ expense['category'] }}</td>
+                    <td>KSh {{ "{:,.2f}".format(expense['amount']) }}</td>
+                    <td>
+                       <div class="action-buttons">
+                          <a href="/edit/{{ expense['id'] }}" class="edit-button">Edit</a>
+
+                             <form action="/delete/{{ expense['id'] }}" method="POST">
+                                  <button type="submit"
+                                    onclick="return confirm('Are you sure you want to delete this expense')">
+                                     Delete
+                                  </button>
+                             </form>
+                         </div>
+                        </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-state">
+            No transactions recorded yet.
+        </p>
+    {% endif %}
+</section>
+
+        </main>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const categoryData = {{ category_totals | tojson }};
+
+    const labels = Object.keys(categoryData);
+    const values = Object.values(categoryData);
+
+    const ctx = document.getElementById("categoryChart");
+
+    new Chart(ctx, {
+        type: "pie",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Spending by Category",
+                data: values,
+                borderWidth: 2
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+    
+    
+    const barCtx = document.getElementById("categoryBarChart");
+
+    new Chart(barCtx, {
+        type: "bar",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Spending (KSh)",
+                data: values,
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return "KSh " + value;
+                        }
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+    const monthlyData = {{ monthly_totals | tojson }};
+
+    const monthlyLabels = Object.keys(monthlyData);
+    const monthlyValues = Object.values(monthlyData);
+
+    const monthlyCtx = document.getElementById("monthlyChart");
+
+    new Chart(monthlyCtx, {
+        type: "line",
+
+        data: {
+            labels: monthlyLabels,
+
+            datasets: [{
+                label: "Monthly Spending (KSh)",
+                data: monthlyValues,
+                borderWidth: 3,
+                tension: 0.3,
+                fill: false
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    // Automatically hide notification messages
+    setTimeout(function() {
+        const alerts = document.querySelectorAll(".alert");
+
+        alerts.forEach(function(alert) {
+            alert.style.transition = "opacity 0.5s ease";
+            alert.style.opacity = "0";
+
+            setTimeout(function() {
+                alert.remove();
+            }, 500);
+        });
+    }, 3000);
+</script>
+</body>
+</html>

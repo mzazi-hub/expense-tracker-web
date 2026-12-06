@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+expenses.db
+expenses-backup.db
+.env
