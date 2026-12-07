@@ -5,3 +5,4 @@ venv/
 expenses.db
 expenses-backup.db
 .env
+demo.db

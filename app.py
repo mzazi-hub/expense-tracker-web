@@ -2,10 +2,12 @@ from flask import Flask, render_template, request, redirect, flash
 from database import create_table
 from database import create_table, get_connection
 from datetime import datetime
+import os
 
 
 app = Flask(__name__)
 app.secret_key = "expense-tracker-secret-key"
+DEMO_MODE = os.getenv("DEMO_MODE","").lower() =="true"
 
 # Create the database table
 create_table()
@@ -112,12 +114,16 @@ def home():
         monthly_spending=monthly_spending,
         transaction_count=transaction_count,
         category_totals=category_totals,
-        monthly_totals=monthly_totals
+        monthly_totals=monthly_totals,
+        demo_mode=DEMO_MODE
     )
 
 
 @app.route("/add", methods=["POST"])
 def add_expense():
+    if DEMO_MODE:
+        return "This is a read-only demo.", 403
+
     amount = request.form.get("amount")
     category = request.form.get("category")
     date = request.form.get("date")
@@ -149,6 +155,9 @@ def add_expense():
 
 @app.route("/delete/<int:expense_id>", methods=["POST"])
 def delete_expense(expense_id):
+    if DEMO_MODE:
+        return "This is a read-only demo.", 403
+
     connection = get_connection()
 
     connection.execute(
@@ -163,6 +172,9 @@ def delete_expense(expense_id):
 
 @app.route("/edit/<int:expense_id>", methods=["GET", "POST"])
 def edit_expense(expense_id):
+    if DEMO_MODE:
+        return "This is a read-only demo.", 403
+
     connection = get_connection()
 
     if request.method == "POST":

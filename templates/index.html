@@ -8,6 +8,13 @@
 </head>
 
 <body>
+    {% if demo_mode %}
+        <div class="demo-notice">
+            <strong>Portfolio Demo Mode</strong>
+            — You are viewing sample expense data. Editing and deleting are disabled.
+        </div>
+    {% endif %}
+
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
@@ -78,6 +85,7 @@
             <section class="content-card" id="add-expense">
                 <h2>Add New Expense</h2>
 
+                {% if not demo_mode %}
                 <form action="/add" method="POST">
                     <div class="form-grid">
                         <div>
@@ -106,6 +114,7 @@
 
                     <button type="submit">Add Expense</button>
                 </form>
+                {% endif %}
             </section>
             <section class="content-card">
                 <h2>Search & Filter Expenses</h2>
@@ -182,7 +191,9 @@
                     <th>Date</th>
                     <th>Category</th>
                     <th>Amount</th>
+                    {% if not demo_mode %}
                     <th>Action</th>
+                    {% endif %}
                 </tr>
             </thead>
 
@@ -192,6 +203,7 @@
                     <td>{{ expense['date'] }}</td>
                     <td>{{ expense['category'] }}</td>
                     <td>KSh {{ "{:,.2f}".format(expense['amount']) }}</td>
+                    {% if not demo_mode %}
                     <td>
                        <div class="action-buttons">
                           <a href="/edit/{{ expense['id'] }}" class="edit-button">Edit</a>
@@ -203,7 +215,8 @@
                                   </button>
                              </form>
                          </div>
-                        </td>
+                    </td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             </tbody>

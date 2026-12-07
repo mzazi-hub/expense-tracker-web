@@ -561,3 +561,13 @@ td button {
     color: #166534;
     border: 1px solid #bbf7d0;
 }
+
+.demo-notice {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 14px;
+}
