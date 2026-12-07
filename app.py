@@ -6,7 +6,7 @@ import os
 
 
 app = Flask(__name__)
-app.secret_key = "expense-tracker-secret-key"
+app.secret_key = ("SECRET_KEY", "dev-only-change-me")
 DEMO_MODE = os.getenv("DEMO_MODE","").lower() =="true"
 
 # Create the database table
